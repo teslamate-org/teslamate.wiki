@@ -1,1 +1,1 @@
-1. [Manual Installation](/teslamate/wiki/Manual-Installation)
+1. [Manual Installation](/adriankumpf/teslamate/wiki/Manual-Installation)
