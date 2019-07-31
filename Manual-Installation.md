@@ -41,7 +41,7 @@
 
 Finally, import the dasboards.
 
-### Dashboards
+### Importing Dashboards
 
 1.  Visit [localhost:3000](http://localhost:3000) and log in.
 
@@ -94,3 +94,18 @@ Finally, import the dasboards.
 5.  _Optional:_ To permanently switch a dashboard to **Miles and Fahrenheit** change the
     variables via the respective dropdown menus, hit the save button and enable
     the `Save current variables` switch.
+
+### Upgrading
+
+Pull the new changes from the git repository then build the new release as
+described [here](#manual-installation).
+
+If an upgrade requires to run new database migrations continue with the
+following command:
+
+```bash
+ _build/prod/rel/teslamate/bin/teslamate eval "TeslaMate.Release.migrate"
+```
+
+Finally, re-import the dashboards.
+
