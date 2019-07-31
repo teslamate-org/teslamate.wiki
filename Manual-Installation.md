@@ -39,6 +39,8 @@
     _build/prod/rel/teslamate/bin/teslamate start
    ```
 
+Finally, import the dasboards.
+
 ### Dashboards
 
 1.  Visit [localhost:3000](http://localhost:3000) and log in.
