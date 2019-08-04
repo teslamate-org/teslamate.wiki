@@ -91,10 +91,6 @@ Finally, import the dasboards.
     for d in grafana/dashboards/*.json; do wizzy export dashboard $(basename $d .json); done
     ```
 
-5.  _Optional:_ To permanently switch a dashboard to **Miles and Fahrenheit** change the
-    variables via the respective dropdown menus, hit the save button and enable
-    the `Save current variables` switch.
-
 ### Upgrading
 
 Pull the new changes from the git repository then build the new release as
