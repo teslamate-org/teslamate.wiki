@@ -52,6 +52,7 @@ Finally, import the dasboards.
 
     ```
     Type: PostgreSQL
+    Default: YES
     Name: TeslaMate
     Host: db
     Database: teslamate
