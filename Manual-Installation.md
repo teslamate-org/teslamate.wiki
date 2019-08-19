@@ -60,7 +60,7 @@
     ```
 
 4.  [Manually import](https://grafana.com/docs/reference/export_import/#importing-a-dashboard)
-    the dashboard [files](dashboards) or setup `wizzy`:
+    the dashboard [files](https://github.com/adriankumpf/teslamate/tree/master/grafana/dashboards) or setup `wizzy`:
 
     Download and install wizzy
 
