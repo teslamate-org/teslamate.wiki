@@ -2,7 +2,7 @@
 
 1. Install PostgreSQL and create a database (e.g. `teslamate`)
 2. Install Grafana with the following plugins: `pr0ps-trackmap-panel` and
-   `natel-discrete-panel`. Then [import](#grafana/dashboards) the dashboard JSON files.
+   `natel-discrete-panel`. Then [import](#importing-dashboards) the dashboard JSON files.
 3. _Optional:_ Install [mosquitto](https://mosquitto.org/) or another MQTT broker
 4. Compile and build TeslaMate:
 
@@ -11,9 +11,12 @@
    - Elixir ([Installing Elixir](https://elixir-lang.org/install.html))
    - Node.js with npm or yarn
 
-   Clone the repository and then build the release:
+   Clone the repository and build the release:
 
    ```bash
+    git clone https://github.com/adriankumpf/teslamate.git
+    cd teslamate
+
    mix deps.get --only prod
    MIX_ENV=prod mix compile
 
@@ -39,33 +42,21 @@
     _build/prod/rel/teslamate/bin/teslamate start
    ```
 
-Finally, import the dasboards.
-
 ### Importing Dashboards
 
 1.  Visit [localhost:3000](http://localhost:3000) and log in.
 
 2.  Create a data source
 
-    With a `docker-compose.yml` like above the data source configuration would
-    look like this:
-
     ```
     Type: PostgreSQL
     Default: YES
     Name: TeslaMate
-    Host: db
+    Host: localhost
     Database: teslamate
     User: teslamate  Password: secret
     SSL-Mode: disable
     Version: 10
-    ```
-
-3.  Clone this repository and `cd` into it:
-
-    ```bash
-    git clone https://github.com/adriankumpf/teslamate.git
-    cd teslamate
     ```
 
 4.  [Manually import](https://grafana.com/docs/reference/export_import/#importing-a-dashboard)
@@ -95,7 +86,7 @@ Finally, import the dasboards.
 ### Upgrading
 
 Pull the new changes from the git repository then build the new release as
-described [here](#manual-installation).
+described [above](#manual-installation).
 
 If an upgrade requires to run new database migrations continue with the
 following command:
