@@ -17,8 +17,12 @@
     git clone https://github.com/adriankumpf/teslamate.git
     cd teslamate
 
-   mix deps.get --only prod
-   MIX_ENV=prod mix compile
+    # Check out latest stable release
+    latesttag=$(git describe --tags)
+    git checkout ${latesttag}
+
+    mix deps.get --only prod
+    MIX_ENV=prod mix compile
 
     # a) with yarn
     (cd assets && yarn install && yarn deploy)
