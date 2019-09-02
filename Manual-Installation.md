@@ -33,6 +33,7 @@
     mix phx.digest
     MIX_ENV=prod mix release
    ```
+   Set the necessary [environment variables](https://github.com/adriankumpf/teslamate#configuration).
 
    Before the first application startup run the database migrations:
 
