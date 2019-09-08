@@ -1,5 +1,3 @@
-# Advanved Setup (SSL, FQDN, pw protected)
-
 _Thanks to @Helmi for creating this setup: https://github.com/adriankumpf/teslamate/issues/153_
 
 **What is different to the basic example:**
