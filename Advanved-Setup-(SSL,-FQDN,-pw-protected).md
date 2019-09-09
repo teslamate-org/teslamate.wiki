@@ -44,13 +44,14 @@ services:
       - all
     labels:
       - 'traefik.enable=true'
-      - 'traefik.docker.network=${COMPOSE_PROJECT_NAME}_proxynet' # you need to change pd_ to something else if you use a different stack name when starting
+      - 'traefik.docker.network=${COMPOSE_PROJECT_NAME}_proxynet'
       - 'traefik.port=4000'
       - 'traefik.backend=teslamate'
       - 'traefik.backend.loadbalancer.method=drr'
-      - 'traefik.frontend.rule=Host:${FQDN_TM}' # change this to your hostname. That hostname needs to point to your server
-      - 'traefik.domain=${FQDN_TM}' # change this to your hostname. That hostname needs to point to your server
+      - 'traefik.domain=${FQDN_TM}'
+      - 'traefik.frontend.rule=Method:GET,POST,Host:${FQDN_TM}'
       - 'traefik.frontend.auth.basic.usersFile=/auth/.htpasswd'
+      - 'traefik.frontendapi.rule=Method:PUT,Host:${FQDN_TM}'
 
   database:
     image: postgres:11
@@ -86,12 +87,12 @@ services:
       - teslamate-grafana-data:/var/lib/grafana
     labels:
       - 'traefik.enable=true'
-      - 'traefik.docker.network=${COMPOSE_PROJECT_NAME}_proxynet' # you need to change pd_ to something else if you use a different stack name when starting
+      - 'traefik.docker.network=${COMPOSE_PROJECT_NAME}_proxynet'
       - 'traefik.port=3000'
       - 'traefik.backend=grafana'
       - 'traefik.backend.loadbalancer.method=drr'
-      - 'traefik.frontend.rule=Host:${FQDN_GRAFANA}' # change this to your hostname. That hostname needs to point to your server
-      - 'traefik.domain=${FQDN_GRAFANA}' # change this to your hostname. That hostname needs to point to your server
+      - 'traefik.frontend.rule=Host:${FQDN_GRAFANA}'
+      - 'traefik.domain=${FQDN_GRAFANA}'
 
   mosquitto:
     image: eclipse-mosquitto:1.6
@@ -121,7 +122,7 @@ services:
       - '--acme.httpChallenge'
       - '--acme.httpChallenge.entryPoint=http'
       - '--acme.email=${LETSENCRYPT_EMAIL}'
-      ## comment out the next line to request a real certificate
+      ## remove the comment for the following line to only send certificate requests to the sandbox service (for testing)
       #- "--acme.caserver=https://acme-staging-v02.api.letsencrypt.org/directory" # uncomment this line if you want to test the lets encrypt certificate generation
       - '--docker'
       - '--docker.exposedByDefault=false'
@@ -143,22 +144,4 @@ volumes:
     teslamate-grafana-data:
     mosquitto-conf:
     mosquitto-data:
-```
-
-_.env file_
-```env
-COMPOSE_PROJECT_NAME=tm
-
-LETSENCRYPT_EMAIL=yourperson@lemail.com
-
-TM_DB_USER=yourdbuser
-TM_DB_PASS=yourdbpass
-TM_DB_NAME=yourdbname
-TM_TZ=Europe/Berlin
-
-GRAFANA_USER=youruser
-GRAFANA_PW=yoursupersecretpw
-
-FQDN_GRAFANA=your.host.for.grafana.com
-FQDN_TM=your.host.for.teslamate.com
 ```
