@@ -145,3 +145,21 @@ volumes:
     mosquitto-conf:
     mosquitto-data:
 ```
+
+.env file
+```
+COMPOSE_PROJECT_NAME=tm
+
+LETSENCRYPT_EMAIL=yourperson@lemail.com
+
+TM_DB_USER=yourdbuser
+TM_DB_PASS=yourdbpass
+TM_DB_NAME=yourdbname
+TM_TZ=Europe/Berlin
+
+GRAFANA_USER=youruser
+GRAFANA_PW=yoursupersecretpw
+
+FQDN_GRAFANA=your.host.for.grafana.com
+FQDN_TM=your.host.for.teslamate.com
+```
