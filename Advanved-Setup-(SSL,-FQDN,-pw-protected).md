@@ -1,16 +1,16 @@
 _Thanks to @Helmi for creating this setup: https://github.com/adriankumpf/teslamate/issues/153_
 
-**What is different to the basic example:**
+**What is different from the basic example:**
 
- - everything sits behind a reverse proxy that also acts as an SSL terminator (Traefik)
- - every custom setting in the compose file is put to an env file
- - everything publicly accessible uses an FQDN (Fully qualified domain name) and automatically acquires a Let's Encrypt certificate.
+ - everything sits behind a reverse proxy (Traefik) that terminates TLS traffic
+ - every custom setting in the compose file was moved into an env file
+ - all publicly accessible services uses an FQDN (Fully qualified domain name) and automatically acquires a Let's Encrypt certificate
 
 **Getting Started**
 
-1. Setup your custom stuff in the .env file and put it in the same directory as the docker-compose.yml
-2. create a directory called 'acme' in the same directory. this is where your SSL cert information will be stored
-3. create a .htpasswd file in your directory containing user and password for the teslamate settings access. You can do it on the web if you don't have apache tools installed (e.g. http://www.htaccesstools.com/htpasswd-generator/)
+1. Setup your custom stuff in the _.env_ file and put it in the same directory as the _docker-compose.yml_
+2. Create a directory called _acme_ in the same directory. This is where your certificate information will be stored
+3. Create a _.htpasswd_ file in the directory containing user and password for accessing teslamate. You can do it on the web if you don't have apache tools installed (e.g. http://www.htaccesstools.com/htpasswd-generator/)
 
 _docker-compose.yml_
 ```YAML
