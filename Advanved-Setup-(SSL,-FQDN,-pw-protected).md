@@ -3,29 +3,17 @@ _Thanks to @Helmi for creating this setup: https://github.com/adriankumpf/teslam
 **What is different from the basic example:**
 
  - everything sits behind a reverse proxy (Traefik) that terminates TLS traffic
- - every custom setting in the compose file was moved into an env file
- - all publicly accessible services uses an FQDN (Fully qualified domain name) and automatically acquires a Let's Encrypt certificate
+ - every custom setting was moved into a separate _env_ file
+ - all publicly accessible services use an FQDN (Fully qualified domain name) and automatically acquire a Let's Encrypt certificate
 
-**Getting Started**
+**Quick Start**
 
-1. Setup your custom stuff in the _.env_ file and put it in the same directory as the _docker-compose.yml_
-3. Create a _.htpasswd_ file in the directory containing user and password for accessing teslamate. You can do it on the web if you don't have apache tools installed (e.g. http://www.htaccesstools.com/htpasswd-generator/)
-3. Create an external docker network:
-
-   ```bash
-   docker network create webgateway
-   ```
-
+1. Update the _.env_ file and put it in the same directory as the _docker-compose.yml_
+3. Create a _.htpasswd_ file in the directory containing a user and password for accessing teslamate. You can do it on the web if you don't have the apache tools installed (e.g. http://www.htaccesstools.com/htpasswd-generator/)
 
 _docker-compose.yml_
 ```YAML
 version: '3'
-
-networks:
-  proxynet:
-    driver: bridge
-  webgateway:
-    external: true
 
 services:
   teslamate:
@@ -41,22 +29,17 @@ services:
       - MQTT_HOST=mosquitto
       - VIRTUAL_HOST=${FQDN_TM}
       - TZ={$TM_TZ}
-    networks:
-      - proxynet  
-    ports:
-      - 4000
-    cap_drop:
-      - all
     labels:
       - 'traefik.enable=true'
-      - 'traefik.docker.network=${COMPOSE_PROJECT_NAME}_proxynet'
       - 'traefik.port=4000'
-      - 'traefik.backend=teslamate'
-      - 'traefik.backend.loadbalancer.method=drr'
-      - 'traefik.domain=${FQDN_TM}'
-      - 'traefik.frontend.rule=Method:GET,POST,Host:${FQDN_TM}'
-      - 'traefik.frontend.auth.basic.usersFile=/auth/.htpasswd'
-      - 'traefik.frontendapi.rule=Method:PUT,Host:${FQDN_TM}'
+      - "traefik.http.middlewares.redirect.redirectscheme.scheme=https"
+      - "traefik.http.middlewares.auth.basicauth.usersfile=/auth/.htpasswd"
+      - "traefik.http.routers.teslamate-insecure.rule=Host(`${FQDN_TM}`)"
+      - "traefik.http.routers.teslamate-insecure.middlewares=redirect"
+      - "traefik.http.routers.teslamate.rule=Host(`${FQDN_TM}`)"
+      - "traefik.http.routers.teslamate.middlewares=auth"
+      - "traefik.http.routers.teslamate.entrypoints=websecure"
+      - "traefik.http.routers.teslamate.tls.certresolver=tmhttpchallenge"
 
   database:
     image: postgres:11
@@ -66,10 +49,6 @@ services:
       - POSTGRES_DB=${TM_DB_NAME}
     volumes:
       - teslamate-db:/var/lib/postgresql/data
-    networks:
-      - proxynet
-    ports:
-      - 5432
 
   grafana:
     image: teslamate/grafana:latest
@@ -84,65 +63,43 @@ services:
       - GF_AUTH_BASIC_ENABLED=true
       - GF_AUTH_ANONYMOUS_ENABLED=false
       - GF_SERVER_ROOT_URL=https://${FQDN_GRAFANA}
-    networks:
-      - proxynet
-    ports:
-      - 3000
     volumes:
       - teslamate-grafana-data:/var/lib/grafana
     labels:
       - 'traefik.enable=true'
-      - 'traefik.docker.network=${COMPOSE_PROJECT_NAME}_proxynet'
       - 'traefik.port=3000'
-      - 'traefik.backend=grafana'
-      - 'traefik.backend.loadbalancer.method=drr'
-      - 'traefik.frontend.rule=Host:${FQDN_GRAFANA}'
-      - 'traefik.domain=${FQDN_GRAFANA}'
+      - "traefik.http.middlewares.redirect.redirectscheme.scheme=https"
+      - "traefik.http.routers.grafana-insecure.rule=Host(`${FQDN_GRAFANA}`)"
+      - "traefik.http.routers.grafana-insecure.middlewares=redirect"
+      - "traefik.http.routers.grafana.rule=Host(`${FQDN_GRAFANA}`)"
+      - "traefik.http.routers.grafana.entrypoints=websecure"
+      - "traefik.http.routers.grafana.tls.certresolver=tmhttpchallenge"
 
   mosquitto:
     image: eclipse-mosquitto:1.6
-    networks:
-      - proxynet
-    ports:
-      - 1883
-      - 9001
     volumes:
       - mosquitto-conf:/mosquitto/config
       - mosquitto-data:/mosquitto/data
 
   proxy:
-    image: traefik
-    restart: always
+    image: traefik:v2.0
     command:
-      - '--loglevel=WARN'
-      - '--api'
-      # - "--entrypoints=Name:http Address::80"
-      - '--entrypoints=Name:http Address::80 Redirect.EntryPoint:https'
-      - '--entrypoints=Name:https Address::443 TLS'
-      - '--defaultentrypoints=http,https'
-      - '--acme'
-      - '--acme.storage=/etc/acme/acme.json'
-      - '--acme.entryPoint=https'
-      - '--acme.onHostRule=true'
-      - '--acme.httpChallenge'
-      - '--acme.httpChallenge.entryPoint=http'
-      - '--acme.email=${LETSENCRYPT_EMAIL}'
-      ## remove the comment for the following line to only send certificate requests to the sandbox service (for testing)
-      #- "--acme.caserver=https://acme-staging-v02.api.letsencrypt.org/directory" # uncomment this line if you want to test the lets encrypt certificate generation
-      - '--docker'
-      - '--docker.exposedByDefault=false'
-      - '--docker.endpoint=unix:///var/run/docker.sock'
-      - '--docker.watch'
+      - "--global.sendAnonymousUsage=false"
+      - "--providers.docker"
+      - "--providers.docker.exposedByDefault=false"
+      - "--entrypoints.web.address=:80"
+      - "--entrypoints.websecure.address=:443"
+      - "--certificatesresolvers.tmhttpchallenge.acme.httpchallenge=true"
+      - "--certificatesresolvers.tmhttpchallenge.acme.httpchallenge.entrypoint=web"
+      - "--certificatesresolvers.tmhttpchallenge.acme.email=${LETSENCRYPT_EMAIL}"
+      - "--certificatesresolvers.tmhttpchallenge.acme.storage=/etc/acme/acme.json"
     ports:
       - 80:80
       - 443:443
     volumes:
       - ./.htpasswd:/auth/.htpasswd
       - ./acme/:/etc/acme/
-      - /var/run/docker.sock:/var/run/docker.sock
-    networks:
-      - proxynet
-      - webgateway
+      - /var/run/docker.sock:/var/run/docker.sock:ro
 
 volumes:
     teslamate-db:
@@ -153,18 +110,17 @@ volumes:
 
 .env file
 ```
-COMPOSE_PROJECT_NAME=tm
-
-LETSENCRYPT_EMAIL=yourperson@lemail.com
-
 TM_DB_USER=yourdbuser
 TM_DB_PASS=yourdbpass
 TM_DB_NAME=yourdbname
-TM_TZ=Europe/Berlin
 
 GRAFANA_USER=youruser
 GRAFANA_PW=yoursupersecretpw
 
 FQDN_GRAFANA=your.host.for.grafana.com
 FQDN_TM=your.host.for.teslamate.com
+
+TM_TZ=Europe/Berlin
+
+LETSENCRYPT_EMAIL=yourperson@lemail.com
 ```
