@@ -9,8 +9,13 @@ _Thanks to @Helmi for creating this setup: https://github.com/adriankumpf/teslam
 **Getting Started**
 
 1. Setup your custom stuff in the _.env_ file and put it in the same directory as the _docker-compose.yml_
-2. Create a directory called _acme_ in the same directory. This is where your certificate information will be stored
 3. Create a _.htpasswd_ file in the directory containing user and password for accessing teslamate. You can do it on the web if you don't have apache tools installed (e.g. http://www.htaccesstools.com/htpasswd-generator/)
+3. Create an external docker network:
+
+   ```bash
+   docker network create webgateway
+   ```
+
 
 _docker-compose.yml_
 ```YAML
