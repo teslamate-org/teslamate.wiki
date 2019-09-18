@@ -51,12 +51,12 @@
 
 1.  Visit [localhost:3000](http://localhost:3000) and log in.
 
-2.  Create a data source
+2.  Create a data source with the name "TeslaMate":
 
     ```
     Type: PostgreSQL
     Default: YES
-    Name: TeslaMate
+    Name: TeslaMate 
     Host: localhost
     Database: teslamate
     User: teslamate  Password: secret
