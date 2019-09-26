@@ -73,6 +73,12 @@
     npm install -g wizzy
     ```
 
+    Change directory:
+
+    ```bash
+    cd grafana
+    ```
+
     Configure grafana properties
 
     ```bash
@@ -85,7 +91,7 @@
     Export the dashboards to Grafana
 
     ```bash
-    for d in grafana/dashboards/*.json; do wizzy export dashboard $(basename $d .json); done
+    wizzy export dashboards
     ```
 
 ### Upgrading
