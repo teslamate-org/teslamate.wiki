@@ -1,4 +1,3 @@
-- [Tasker Setup on Android](https://github.com/adriankumpf/teslamate/issues/102)
+- [Step-by-step installation guide for DigitalOcean](https://satheesh.net/2019/09/28/teslamate-digitalocean-docker-step-by-step-installation-guide/)- [Tasker Setup on Android](https://github.com/adriankumpf/teslamate/issues/102)
 - [iOS Shortucts for TeslaMate](https://github.com/adriankumpf/teslamate/issues/122#issuecomment-526877677)
 - [How To Set up OpenVPN to allow remote access](https://github.com/adriankumpf/teslamate/issues/102#issuecomment-531497214)
-- [Step-by-step installation guide for DigitalOcean](https://satheesh.net/2019/09/28/teslamate-digitalocean-docker-step-by-step-installation-guide/)
