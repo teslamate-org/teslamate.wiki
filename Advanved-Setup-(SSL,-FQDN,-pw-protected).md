@@ -110,12 +110,12 @@ volumes:
 
 .env file
 ```
-TM_DB_USER=yourdbuser
-TM_DB_PASS=yourdbpass
-TM_DB_NAME=yourdbname
+TM_DB_USER=teslamate
+TM_DB_PASS=secret
+TM_DB_NAME=teslamate
 
-GRAFANA_USER=youruser
-GRAFANA_PW=yoursupersecretpw
+GRAFANA_USER=admin
+GRAFANA_PW=admin
 
 FQDN_GRAFANA=your.host.for.grafana.com
 FQDN_TM=your.host.for.teslamate.com
@@ -124,3 +124,13 @@ TM_TZ=Europe/Berlin
 
 LETSENCRYPT_EMAIL=yourperson@lemail.com
 ```
+**Tips for upgrading from the default/recommended setup:**
+
+_Thanks @jun3280net ([#206](https://github.com/adriankumpf/teslamate/issues/206#issuecomment-544195236))_
+
+If you are upgrading and want to keep your EXISTING DATA:
+
+- Make sure to setup your _.env_ file so the Teslamate login/pass are exactly what you used in your RECOMMENDED SETUP (eg teslamate/secret)
+- If you have difficulty logging into your Grafana i.e. you could not login with the credentials from either the original recommended setup or even the values stored in the _.env_ file (admin/admin). To solve the password issue:
+
+  With your server running, open up another TERMINAL and navigate to the folder where your docker-compose.YML is stored. Then run: `docker-compose exec grafana grafana-cli admin reset-admin-password` 
